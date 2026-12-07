@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>建物について — HERE Senbonkita ヒア千本北</title>
+<meta name="description" content="HERE Senbonkita（ヒア千本北）の建物について。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500&display=block">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logotype" href="index.html">HERE Senbonkita</a>
+    <ul class="nav">
+      <li><a href="index.html#stay">客室</a></li>
+      <li class="keep"><a href="index.html#gallery">ギャラリー</a></li>
+      <li><a href="index.html#area">ロケーション</a></li>
+      <li><a href="index.html#contact">お問い合わせ</a></li>
+      <li class="keep lang"><a href="../house.html" lang="en" hreflang="en">EN</a></li>
+      <li class="keep"><a class="btn" href="index.html#book">予約</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<!-- [HOUSE PAGE] Placeholder: Jie to supply content. Linked from 「建物について」 on the home page. -->
+<section class="s-top">
+  <div class="g">
+    <a class="label c-lab quiet" href="index.html#house">建物</a>
+  </div>
+</section>
+
+<!-- Prelude: centred, sets up the whole page -->
+<section class="prelude">
+  <div class="g">
+    <span class="lineage-rule" aria-hidden="true"></span>
+    <div class="lineage">
+      <span class="ln-name ln-old">山崎文化</span><span class="yrs ln-old">1970 – 2025</span>
+      <span class="ln-name">ヒア千本北</span><span class="yrs">2026 –</span>
+    </div>
+    <p class="lead lead-ink prelude-txt">山崎文化として生まれたこの建物は、かつて労働者のための住まいでした。戦後の高度経済成長期、造船所や工場とともに大阪が大きく成長し、<span style="white-space:nowrap">1970年</span>には万博で世界を迎えた時代のことです。</p>
+    <p class="lead lead-ink prelude-txt prelude-2">半世紀を経て、いまヒア千本北として、スローな暮らしとデザイン、アートのための文化の場に生まれ変わります。</p>
+  </div>
+</section>
+
+<!-- 1970: original record (Jie's document) -->
+<section class="sec ruled">
+  <div class="g">
+    <figure class="sp-img-l record-fig"><img src="../images/record-1970.jpg" alt="1970年5月16日の日付印が押された当時の記録と、周辺の手描き地図"><figcaption>当時の記録（大阪、1970年）</figcaption></figure>
+    <div class="sp-txt-r stack-v">
+      <span class="label sh">1970</span>
+      <p class="lead lead-ink">1970年5月16日の日付印が押された一枚の記録が、この建物の始まりを伝えています。</p>
+      <p class="lead">手描きの地図には、天下茶屋公設市場や肉屋、果物屋、商店街に囲まれた敷地が記されています。大阪市は1918年、日本で初めて公設市場を開設し、労働者の暮らしを支える新しいまちの中心として計画しました。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Before: panorama of the original frontage -->
+<section class="sec ruled">
+  <div class="g">
+    <span class="label c-lab sh">改修前</span>
+    <figure class="c-full before-fig"><img src="../images/house-before.jpg" alt="改修前の建物の正面"></figure>
+    <div class="c-main stack-v">
+      <p class="lead lead-ink">街を歩いていて出会ったのは、最後の住人が去ったばかりの文化住宅でした。</p>
+      <p class="lead">文化住宅は高度経済成長期、仕事を求めて地方から大阪へ集まった人々の住まいとして数多く建てられました。それまでの共同住宅は中廊下に部屋が並び、台所やトイレは共用。文化住宅は一戸ごとに玄関・台所・トイレを備えた、当時としては新しい暮らしのかたちでした。</p>
+      <p class="lead lead-ink">私たちはこの建物を改修し、もう一度息を吹き込みました。今の「文化」とは何かを考えながら。ようやく皆さまをお迎えする準備が整いました。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2025 –: renovation -->
+<section class="sec ruled">
+  <div class="g">
+    <figure class="sp-img-l reno-fig"><img src="../images/renovation-frame-1.jpg" alt="改修中、柱と梁だけになった木造の骨組み"></figure>
+    <div class="sp-txt-r stack-v">
+      <span class="label sh">2025 –</span>
+      <p class="lead lead-ink">ヒア千本北へと生まれ変わるための改修。</p>
+      <p class="lead">建物を丁寧に解体し、現代の基準に合わせて設備を整え、この先50年続くよう新たな心臓部をつくり上げました。</p>
+    </div>
+  </div>
+</section>
+
+<nav class="pager label" aria-label="Pages">
+  <a href="index.html">← ホーム</a>
+  <a href="index.html#stay">すべてのスペース</a>
+  <span></span>
+</nav>
+</main>
+<script>
+/* Language switch: keep the visitor on the same part of the page, with no jump or fade. */
+(function(){
+  var KEY='here-lang-pos', blocks=function(){ return Array.prototype.slice.call(document.querySelectorAll('main > *')); };
+  function headH(){ var h=document.querySelector('.top'); return h ? h.offsetHeight : 0; }
+  try{
+    var saved=JSON.parse(sessionStorage.getItem(KEY)||'null');
+    if(saved){
+      sessionStorage.removeItem(KEY);
+      var b=blocks()[saved.i];
+      if(b){
+        if('scrollRestoration' in history) history.scrollRestoration='manual';
+        var go=function(){ var html=document.documentElement; html.style.scrollBehavior='auto'; window.scrollTo(0,b.getBoundingClientRect().top+window.pageYOffset+saved.off); requestAnimationFrame(function(){ html.style.scrollBehavior=''; }); };
+        go();
+        if(document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+        window.addEventListener('load',go,{once:true});
+      }
+    }
+  }catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll('.nav li.lang a, .t-lang a'),function(a){
+    a.addEventListener('click',function(){
+      var top=headH()+1, list=blocks(), i=0;
+      list.forEach(function(el,k){ if(el.getBoundingClientRect().top<=top) i=k; });
+      var off=window.pageYOffset-(list[i].getBoundingClientRect().top+window.pageYOffset);
+      try{ sessionStorage.setItem(KEY, JSON.stringify({i:i, off:Math.round(off)})); }catch(e){}
+    });
+  });
+})();
+</script>
+
+
+<footer class="foot">
+  <div class="m"><span>HERE / THERE</span></div>
+  <span>© 2026 ヒアゼア合同会社</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Checkout mockup — HERE Senbonkita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<!--
+  CHECKOUT MOCKUP — a picture of the payment step, for reviewing the flow only.
+  Nothing on this page takes payment: no form fields, no payment links, the Pay button does nothing.
+  On the live site this step is Stripe's own checkout (the Payment Link set on each wine).
+-->
+<style>
+  .mock-band{background:var(--wine); color:#fff; font-size:var(--t-small); letter-spacing:.14em; text-transform:uppercase; text-align:center; padding:10px var(--gut);}
+  .co{padding-top:clamp(28px, 4vw, 72px); padding-bottom:var(--sec); row-gap:var(--s3);}
+  .co-pay{grid-column:1 / 7;}
+  .co-sum{grid-column:8 / 13;}
+  .co h2{font-size:var(--t-h3); letter-spacing:.14em; text-transform:uppercase; font-weight:500; margin-bottom:var(--s2);}
+  .co-quick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:var(--s3);}
+  .co-quick span{display:flex; align-items:center; justify-content:center; height:52px; background:var(--ink); color:#fff; font-size:var(--t-small); letter-spacing:.14em; text-transform:uppercase;}
+  .co-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .co-list li{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 20px; border:1px solid var(--line); background:#fff;}
+  .co-list li .small{letter-spacing:.04em;}
+  .co-list li.on{border-color:var(--ink);}
+  .co-pay .btn{width:100%; text-align:center; margin-top:var(--s3); cursor:default;}
+  .co-pay .btn:hover{background:var(--ink); color:#fff;}
+  .co-item + .co-item{margin-top:var(--s2);}
+  .co-item{display:grid; grid-template-columns:88px 1fr auto; gap:16px; align-items:start; padding-bottom:var(--s2); border-bottom:1px solid var(--line);}
+  .co-item img{width:88px; aspect-ratio:4/5; object-fit:cover;}
+  .co-rows{margin:var(--s2) 0 0; display:grid; grid-template-columns:1fr auto; row-gap:10px;}
+  .co-rows dt{color:var(--soft);} .co-rows dd{margin:0; text-align:right;}
+  .co-total{display:flex; justify-content:space-between; margin-top:var(--s2); padding-top:var(--s2); border-top:1px solid var(--ink); font-size:var(--t-h2);}
+  .co-back{margin-top:var(--s3);}
+  @media (max-width:820px){ .co-sum{order:1;} .co-pay{order:2;} }
+  .lang{display:flex; gap:14px; font-size:clamp(.74rem, .6rem + .22vw, .92rem); letter-spacing:.12em; text-transform:uppercase;}
+  .lang a{text-decoration:none; color:var(--soft);}
+  .lang a[aria-current="true"]{color:var(--ink); border-bottom:1px solid var(--ink);}
+  html[lang="ja"] body{font-family:var(--f-text), var(--f-jp);}
+  html[lang="ja"] .mock-band, html[lang="ja"] .btn, html[lang="ja"] .co h2, html[lang="ja"] .co-quick span{letter-spacing:.08em;}
+</style>
+<script src="wines.js"></script>
+</head>
+<body>
+
+<div class="mock-band" data-t="band">Mockup · no payment is taken on this page</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logotype" href="../index.html">HERE Senbonkita</a>
+    <nav class="lang" aria-label="Language"><a href="#" data-lang="en">EN</a><a href="#" data-lang="ja">日本語</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="g co">
+
+  <div class="co-pay">
+    <h2 data-t="pay">Pay</h2>
+    <div class="co-quick" aria-hidden="true"><span>Apple Pay</span><span>Google Pay</span></div>
+    <ul class="co-list" aria-label="Ways to pay (mockup)">
+      <li class="on"><span data-t="card">Card</span><span class="small">Visa · Mastercard · JCB · Amex</span></li>
+      <li><span>Link</span><span class="small" data-t="saved">Saved details</span></li>
+      <li><span>Amazon Pay</span><span class="small"></span></li>
+      <li><span>PayPay</span><span class="small"></span></li>
+    </ul>
+    <span class="btn btn-ink" aria-disabled="true" id="payBtn">Pay ¥7,800</span>
+    <p class="small" style="margin-top:var(--s2)" data-t="live">On the live site this step is the secure checkout by Stripe.</p>
+  </div>
+
+  <div class="co-sum">
+    <h2 data-t="order">Your order</h2>
+    <div id="items"></div>
+    <dl class="co-rows">
+      <dt data-t="sub">Subtotal</dt><dd id="sub">¥7,800</dd>
+      <dt id="offLabel" hidden></dt><dd id="off" hidden></dd>
+      <dt data-t="tax">Consumption tax</dt><dd data-t="incl">Included</dd>
+      <dt data-t="deliv">Delivery</dt><dd data-t="house">In the house</dd>
+    </dl>
+    <p class="co-total"><span data-t="total">Total</span><span class="js-total">¥7,800</span></p>
+    <a class="more co-back" id="back" href="./" data-t="back">← Back to the bottles</a>
+  </div>
+
+</section>
+</main>
+
+<footer class="foot">
+  <div class="m"><span>HERE / THERE</span></div>
+  <span data-t="footer">For guests of the house</span>
+  <span>© 2026 ヒアゼア合同会社. All rights reserved.</span>
+</footer>
+<script>
+/* Mockup wording, English and Japanese. Language follows ?lang= or the visitor's last choice. */
+var T = {
+  en: {band:"Mockup · no payment is taken on this page", pay:"Pay", card:"Card", saved:"Saved details", payBtn:"Pay {p}", bundle:"Bundle discount ({n}%)", bottles:"{n} bottles",
+       live:"On the live site this step is the secure checkout by Stripe.", order:"Your order", qty:"1 bottle",
+       sub:"Subtotal", tax:"Consumption tax", incl:"Included", deliv:"Delivery", house:"In the house", total:"Total",
+       back:"← Back to the bottles", footer:"For guests of the house"},
+  ja: {band:"見本 · このページでは決済は行われません", pay:"お支払い", card:"カード", saved:"保存済みの情報", payBtn:"{p}を支払う", bundle:"セット割引（{n}%）", bottles:"{n}本",
+       live:"実際のサイトでは、この画面はStripeによる安全な決済画面になります。", order:"ご注文内容", qty:"1本",
+       sub:"小計", tax:"消費税", incl:"込み", deliv:"お届け", house:"館内にて", total:"合計",
+       back:"← 一覧に戻る", footer:"ご宿泊のお客様へ"}
+};
+(function(){
+  var q = new URLSearchParams(location.search), lang = q.get('lang');
+  if (lang !== 'ja' && lang !== 'en') { try { lang = localStorage.getItem('here-lang'); } catch (e) { lang = null; } }
+  if (lang !== 'ja' && lang !== 'en') lang = /^ja/i.test(navigator.language || '') ? 'ja' : 'en';
+  try { localStorage.setItem('here-lang', lang); } catch (e) {}
+  document.documentElement.lang = lang;
+  var t = T[lang];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ el.textContent = t[el.dataset.t]; });
+  document.title = (lang === 'ja' ? '決済の見本' : 'Checkout mockup') + ' — HERE Senbonkita';
+  Array.prototype.forEach.call(document.querySelectorAll('.lang a'), function(a){
+    var u = new URLSearchParams(location.search); u.set('lang', a.dataset.lang); a.href = '?' + u.toString();
+    a.setAttribute('aria-current', a.dataset.lang === lang ? 'true' : 'false');
+  });
+  // Fill in the chosen wines from wines.js (?items=code1,code2); falls back to the first wine.
+  function yen(n){ return n ? '¥' + Number(n).toLocaleString('ja-JP') : '¥ —'; }
+  function esc(v){ return String(v || '').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var codes = (q.get('items') || q.get('w') || '').toLowerCase().split(',');
+  var items = WINES.filter(function(x){ return codes.indexOf(x.code) > -1; });
+  if (!items.length) items = [WINES[0]];
+  var sum = items.reduce(function(a, x){ return a + x.price; }, 0);
+  var offPct = items.length >= 2 ? BUNDLE_OFF : 0;
+  var total = Math.round(sum * (100 - offPct) / 100);
+  document.getElementById('items').innerHTML = items.map(function(w){
+    var img = w.photo ? '<img src="' + esc(w.photo) + '" alt="">' : '<div class="ph" style="width:88px;aspect-ratio:4/5"></div>';
+    return '<div class="co-item">' + img + '<div><p class="h3">' + esc(lang === 'ja' && w.jp ? w.jp : w.name) + '</p><p class="small">' + esc(t.qty) + '</p></div><p>' + yen(w.price) + '</p></div>';
+  }).join('');
+  document.getElementById('sub').textContent = yen(sum);
+  if (offPct) {
+    var ol = document.getElementById('offLabel'), o = document.getElementById('off');
+    ol.hidden = false; o.hidden = false;
+    ol.textContent = t.bundle.replace('{n}', offPct);
+    o.textContent = '−' + yen(sum - total);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.js-total'), function(el){ el.textContent = yen(total); });
+  document.getElementById('payBtn').textContent = t.payBtn.replace('{p}', yen(total));
+  var w = items[0];
+  document.getElementById('back').href = './?lang=' + lang;
+})();
+</script>
+</body>
+</html>

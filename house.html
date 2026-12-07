@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The House — HERE Senbonkita</title>
+<meta name="description" content="The house at HERE Senbonkita, a renovated building in Senbonkita, Nishinari, Osaka.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500&display=block">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logotype" href="index.html">HERE Senbonkita</a>
+    <ul class="nav">
+      <li><a href="index.html#stay">Accommodation</a></li>
+      <li class="keep"><a href="index.html#gallery">Gallery</a></li>
+      <li><a href="index.html#area">Location</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li class="keep lang"><a href="ja/house.html" lang="ja" hreflang="ja">日本語</a></li>
+      <li class="keep"><a class="btn" href="index.html#book">Book</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<!-- [HOUSE PAGE] Placeholder: Jie to supply content. Linked from "Discover the house" on the home page. -->
+<section class="s-top">
+  <div class="g">
+    <a class="label c-lab quiet" href="index.html#house">The house</a>
+  </div>
+</section>
+
+<!-- Prelude: centred, sets up the whole page -->
+<section class="prelude">
+  <div class="g">
+    <span class="lineage-rule" aria-hidden="true"></span>
+    <div class="lineage">
+      <span class="ln-name ln-old" lang="ja">山崎文化</span><span class="yrs ln-old">1970 – 2025</span>
+      <span class="ln-name">HERE Senbonkita</span><span class="yrs">2026 –</span>
+    </div>
+    <p class="lead lead-ink prelude-txt">Originally named <em>Yamazaki Bunka</em>, it once functioned as housing for workers, against the backdrop of Japan's post-war boom, when Osaka grew on its shipyards and factories and the world came to the city for Expo '70.</p>
+    <p class="lead lead-ink prelude-txt prelude-2">Half a century later, it now begins a new life as HERE Senbonkita: a cultural venue for slow living, design and the arts.</p>
+  </div>
+</section>
+
+<!-- 1970: original record (Jie's document) -->
+<section class="sec ruled">
+  <div class="g">
+    <figure class="sp-img-l record-fig"><img src="images/record-1970.jpg" alt="Original 1970 record for the plot, stamped 16 May 1970, with a hand-drawn map of the surrounding streets"><figcaption>Original record, Osaka, 1970</figcaption></figure>
+    <div class="sp-txt-r stack-v">
+      <span class="label sh">1970</span>
+      <p class="lead lead-ink">A record stamped 16 May 1970 marks the building&#8217;s beginnings.</p>
+      <p class="lead">The hand-drawn map places the plot a few steps from the Tengachaya Public Market, between a butcher, a greengrocer and the shopping street. Osaka opened Japan&#8217;s first public markets in 1918, and planned them as the centres of new neighbourhoods for working households.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Before: panorama of the original frontage -->
+<section class="sec ruled">
+  <div class="g">
+    <span class="label c-lab sh">Before</span>
+    <figure class="c-full before-fig"><img src="images/house-before.jpg" alt="The front of the building before renovation: blue tiled eaves, four timber-framed doors and weeds along the step"></figure>
+    <div class="c-main stack-v">
+      <p class="lead lead-ink">Walking through the neighbourhood, we came across a <em>bunka jūtaku</em>. When we found it, the last resident had just left.</p>
+      <p class="lead">Bunka jūtaku were built across Osaka in the post-war boom years, for people who came from the countryside looking for work. Earlier lodgings lined a single corridor, with shared kitchens and toilets; here, every home had its own front door, kitchen and toilet. Modern for its day, it came to be called <em>bunka</em>: culture.</p>
+      <p class="lead lead-ink">We refurbished the building to give it a second life, and to ask what <em>bunka</em> means today. We're now ready to share it with you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2025 –: renovation -->
+<section class="sec ruled">
+  <div class="g">
+    <figure class="sp-img-l reno-fig"><img src="images/renovation-frame-1.jpg" alt="The timber frame stripped back to its posts and beams during renovation"></figure>
+    <div class="sp-txt-r stack-v">
+      <span class="label sh">2025 –</span>
+      <p class="lead lead-ink">Renovation to become HERE Senbonkita.</p>
+      <p class="lead">We carefully took the building apart, brought it up to modern standards and built it a new heart to last another 50 years.</p>
+    </div>
+  </div>
+</section>
+
+<nav class="pager label" aria-label="Pages">
+  <a href="index.html">← Home</a>
+  <a href="index.html#stay">All spaces</a>
+  <span></span>
+</nav>
+</main>
+<script>
+/* Language switch: keep the visitor on the same part of the page, with no jump or fade. */
+(function(){
+  var KEY='here-lang-pos', blocks=function(){ return Array.prototype.slice.call(document.querySelectorAll('main > *')); };
+  function headH(){ var h=document.querySelector('.top'); return h ? h.offsetHeight : 0; }
+  try{
+    var saved=JSON.parse(sessionStorage.getItem(KEY)||'null');
+    if(saved){
+      sessionStorage.removeItem(KEY);
+      var b=blocks()[saved.i];
+      if(b){
+        if('scrollRestoration' in history) history.scrollRestoration='manual';
+        var go=function(){ var html=document.documentElement; html.style.scrollBehavior='auto'; window.scrollTo(0,b.getBoundingClientRect().top+window.pageYOffset+saved.off); requestAnimationFrame(function(){ html.style.scrollBehavior=''; }); };
+        go();
+        if(document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+        window.addEventListener('load',go,{once:true});
+      }
+    }
+  }catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll('.nav li.lang a, .t-lang a'),function(a){
+    a.addEventListener('click',function(){
+      var top=headH()+1, list=blocks(), i=0;
+      list.forEach(function(el,k){ if(el.getBoundingClientRect().top<=top) i=k; });
+      var off=window.pageYOffset-(list[i].getBoundingClientRect().top+window.pageYOffset);
+      try{ sessionStorage.setItem(KEY, JSON.stringify({i:i, off:Math.round(off)})); }catch(e){}
+    });
+  });
+})();
+</script>
+
+
+<footer class="foot">
+  <div class="m"><span>HERE / THERE</span></div>
+  <span>© 2026 ヒアゼア合同会社</span>
+</footer>
+</body>
+</html>
