@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guest feedback · HERE Senbonkita</title>
+<meta name="claude:search" content="A bilingual English and Japanese checkout feedback form for a small guesthouse. Guests rate booking, check-in, the rooms and their overall stay on tap-to-select scales and leave short comments. Quiet minimal styling with a single column of questions and an EN / 日本語 toggle. Also known as a guest survey or post-stay review form.">
+<!--
+  Checkout feedback form. Lives at /feedback (not linked from the site; share via the house guide, a QR card and the checkout message).
+  Answers are sent to a Google Sheet through a Google Apps Script web app — paste its URL into SHEET_URL below.
+  Fonts: loads the site's styles.css (Tenet + ABC Arizona Flare); falls back to system fonts if missing.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+:root{
+  --paper:#FAFAFA; --ink:#3F202C; --soft:#7A5F69; /* ink = site burgundy (--wine) */ --line:#E3E3E3; --tint:#EFEFEF; --blue:#004FFF;
+  --f-mark:'ABC Arizona Flare','Times New Roman',serif;
+  --f-text:'Tenet',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  --f-jp:'Murecho','Hiragino Sans','Yu Gothic',sans-serif;
+  --gut:clamp(20px,2.2vw,48px);
+  --t-body:clamp(.95rem,.9rem + .11vw,1.05rem);
+  --t-small:clamp(.72rem,.68rem + .08vw,.8rem);
+  --t-sec:clamp(1.05rem,.9rem + .4vw,1.4rem);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-text);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased}
+body.ja{font-family:var(--f-jp)}
+body:not(.ja) [lang="ja"]{display:none}
+body.ja [lang="en"]{display:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+.top{position:sticky;top:0;z-index:5;background:rgba(250,250,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;justify-content:space-between;align-items:center;padding:16px var(--gut)}
+.logotype{font-family:var(--f-mark);font-size:1.15rem;text-decoration:none;letter-spacing:.01em}
+.lang-btn{font:inherit;font-size:var(--t-small);letter-spacing:.16em;text-transform:uppercase;background:none;border:0;cursor:pointer;color:var(--soft);padding:6px 0}
+.lang-btn:hover{color:var(--ink)}
+
+main{max-width:720px;margin:0 auto;padding:clamp(48px,8vw,110px) var(--gut) 120px}
+.label{display:block;font-size:var(--t-small);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);line-height:1.4}
+h1{font-family:var(--f-mark);font-weight:400;font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);line-height:1.15;margin:14px 0 18px}
+.intro{color:var(--soft);max-width:34em;margin:0}
+
+fieldset{border:0;border-top:1px solid var(--line);margin:56px 0 0;padding:28px 0 0;min-width:0}
+legend{padding:0;float:left;width:100%;margin-bottom:24px}
+legend .label{font-size:var(--t-sec);color:var(--ink);letter-spacing:.14em;line-height:1.2}
+legend .num{color:var(--soft);margin-right:.6em}
+.q{clear:both;margin:0 0 40px}
+.q > .ql,.row2 .ql{display:block;margin-bottom:8px;font-weight:500;font-size:1.05rem;color:var(--ink);letter-spacing:.005em}
+.q > .ql .hint{font-weight:400;letter-spacing:0}
+.q > .ql .opt{font-weight:400}
+.hint{display:block;font-size:var(--t-small);color:var(--soft);margin-top:2px}
+.opt{color:var(--soft);font-size:var(--t-small);margin-left:.4em}
+
+input[type=text],input[type=email],input[type=date],select,textarea{
+  width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:11px 14px;appearance:none;-webkit-appearance:none;transition:border-color .2s}
+textarea{min-height:64px;height:64px;resize:vertical;line-height:1.5}
+textarea:focus{min-height:96px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+::placeholder{color:var(--soft);opacity:.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media (max-width:520px){.row2{grid-template-columns:1fr;gap:30px}}
+
+/* 1–5 scale */
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:.88rem;transition:background .15s,color .15s,border-color .15s;user-select:none}
+.scale input:hover + span{border-color:var(--ink);color:var(--ink)}
+.scale input:checked + span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scale input:focus-visible + span{outline:2px solid var(--blue);outline-offset:2px}
+.scale.nps span{width:38px;height:38px}
+@media (max-width:520px){.scale.nps{gap:3px}.scale.nps span{width:calc((100vw - 2*var(--gut) - 30px)/11);min-width:24px;height:36px;font-size:.82rem}}
+.ends{display:flex;justify-content:space-between;max-width:244px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);opacity:.75;margin-top:8px}
+.scale.nps + .ends{max-width:none}
+
+/* choice boxes */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips label>span{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:.88rem;transition:background .15s,color .15s,border-color .15s}
+.chips input:hover + span{border-color:var(--ink);color:var(--ink)}
+.chips input:checked + span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips input:focus-visible + span{outline:2px solid var(--blue);outline-offset:2px}
+
+.follow{display:none;margin-top:14px;padding:4px 0 4px 18px;border-left:1px solid var(--line)}
+.follow.on{display:block}
+.other-in{display:none;margin-top:10px}
+.other-in.on{display:block}
+.fix-note{display:block;margin-top:12px}
+.follow .ql{display:block;font-size:.88rem;color:var(--soft);margin-bottom:4px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;cursor:pointer;font-size:.88rem;color:var(--soft)}
+.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink);flex:none}
+
+.submit{margin-top:56px;border-top:1px solid var(--line);padding-top:32px}
+.btn{display:inline-block;padding:1.2em 2.6em;font:inherit;font-size:var(--t-small);font-weight:500;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:#fff;border:1px solid var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:wait}
+.err{color:#B3261E;font-size:var(--t-small);margin-top:14px;min-height:1.4em}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+.thanks{display:none;padding-top:20px}
+.thanks h1{margin-top:14px}
+.sent main form,.sent .lead-block{display:none}
+.sent .thanks{display:block}
+footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--t-small);color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logotype" href="/">HERE Senbonkita</a>
+    <button type="button" class="lang-btn" id="langBtn">日本語</button>
+  </div>
+</header>
+
+<main>
+  <div class="lead-block">
+    <span class="label"><span lang="en">Guest feedback</span><span lang="ja">ご感想</span></span>
+    <h1><span lang="en">Thank you for staying with us</span><span lang="ja">ご宿泊ありがとうございました</span></h1>
+    <p class="intro">
+      <span lang="en">We're a small house and every note helps us get better. This takes about three minutes — answer as much or as little as you like.</span>
+      <span lang="ja">小さな宿だからこそ、いただくひと言ひと言を大切にしています。所要時間は約3分です。答えられる範囲でご記入ください。</span>
+    </p>
+  </div>
+
+  <form id="fb" novalidate>
+    <input type="hidden" name="lang" value="en">
+    <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <!-- 01 About your stay -->
+    <fieldset>
+      <legend><span class="label"><span class="num">01</span><span lang="en">Your stay</span><span lang="ja">ご滞在について</span></span></legend>
+
+      <div class="q">
+        <label class="ql" for="name"><span lang="en">Name</span><span lang="ja">お名前</span><span class="opt"><span lang="en">optional</span><span lang="ja">任意</span></span></label>
+        <input type="text" id="name" name="name" autocomplete="name">
+      </div>
+
+      <div class="q">
+        <span class="ql"><span lang="en">Where did you stay?</span><span lang="ja">ご宿泊のお部屋</span></span>
+        <div class="chips">
+          <label><input type="radio" name="suite" value="Ground Suite"><span><span lang="en">Ground Suite</span><span lang="ja">グラウンドスイート</span></span></label>
+          <label><input type="radio" name="suite" value="Upper Suite 1"><span><span lang="en">Upper Suite 1</span><span lang="ja">アッパースイート1</span></span></label>
+          <label><input type="radio" name="suite" value="Upper Suite 2"><span><span lang="en">Upper Suite 2</span><span lang="ja">アッパースイート2</span></span></label>
+          <label><input type="radio" name="suite" value="Whole house"><span><span lang="en">Whole house</span><span lang="ja">一棟貸し</span></span></label>
+        </div>
+      </div>
+
+      <div class="q row2">
+        <div>
+          <label class="ql" for="checkin"><span lang="en">Check-in date</span><span lang="ja">チェックイン日</span></label>
+          <input type="date" id="checkin" name="checkin_date">
+        </div>
+        <div>
+          <label class="ql" for="guests"><span lang="en">Number of guests</span><span lang="ja">ご宿泊人数</span></label>
+          <select id="guests" name="guests">
+            <option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5–6</option><option>7–10</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="ql"><span lang="en">What brought you to Osaka?</span><span lang="ja">大阪へのご旅行の目的</span></span>
+        <div class="chips">
+          <label><input type="radio" name="trip_purpose" value="Holiday"><span><span lang="en">Holiday</span><span lang="ja">観光</span></span></label>
+          <label><input type="radio" name="trip_purpose" value="Work"><span><span lang="en">Work</span><span lang="ja">仕事</span></span></label>
+          <label><input type="radio" name="trip_purpose" value="Family / friends"><span><span lang="en">Family / friends</span><span lang="ja">家族・友人</span></span></label>
+          <label><input type="radio" name="trip_purpose" value="Event / exhibition"><span><span lang="en">Event / exhibition</span><span lang="ja">イベント・展示</span></span></label>
+          <label><input type="radio" name="trip_purpose" value="Other"><span><span lang="en">Other</span><span lang="ja">その他</span></span></label>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="ql"><span lang="en">How did you find us?</span><span lang="ja">当宿を知ったきっかけ</span></span>
+        <div class="chips">
+          <label><input type="radio" name="found_via" value="Airbnb"><span>Airbnb</span></label>
+          <label><input type="radio" name="found_via" value="Booking.com"><span>Booking.com</span></label>
+          <label><input type="radio" name="found_via" value="Instagram"><span>Instagram</span></label>
+          <label><input type="radio" name="found_via" value="Website / Google"><span><span lang="en">Website / Google</span><span lang="ja">ウェブ・検索</span></span></label>
+          <label><input type="radio" name="found_via" value="Friend"><span><span lang="en">A friend</span><span lang="ja">知人の紹介</span></span></label>
+          <label><input type="radio" name="found_via" value="Other"><span><span lang="en">Other</span><span lang="ja">その他</span></span></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 02 Booking & arrival -->
+    <fieldset>
+      <legend><span class="label"><span class="num">02</span><span lang="en">Check-in &amp; guides</span><span lang="ja">チェックイン・ガイド</span></span></legend>
+
+      <div class="q" data-scale="pre_arrival_info">
+        <span class="ql"><span lang="en">Was the arrival guide clear?</span><span lang="ja">到着案内（アライバルガイド）は分かりやすかったですか</span>
+          <span class="hint"><span lang="en">Directions, door and key instructions sent before you arrived</span><span lang="ja">事前にお送りした道順・入館・鍵のご案内</span></span></span>
+      </div>
+      <div class="q" data-scale="finding_house">
+        <span class="ql"><span lang="en">Finding the house</span><span lang="ja">宿までの道のり</span></span>
+      </div>
+      <div class="q" data-scale="checkin_ease">
+        <span class="ql"><span lang="en">Overall check-in experience</span><span lang="ja">チェックイン全体の満足度</span></span>
+      </div>
+      <div class="q" data-scale="house_guide"><span class="ql"><span lang="en">House guide</span><span lang="ja">ハウスガイド</span>
+        <span class="hint"><span lang="en">How-tos and neighbourhood tips during your stay</span><span lang="ja">設備の使い方・周辺のおすすめ情報</span></span></span></div>
+      <div class="q">
+        <label class="ql" for="checkin_comments"><span lang="en">Anything confusing or that held you up?</span><span lang="ja">分かりにくかった点・お困りになった点</span></label>
+        <textarea id="checkin_comments" name="checkin_comments"></textarea>
+      </div>
+    </fieldset>
+
+    <!-- 03 The stay -->
+    <fieldset>
+      <legend><span class="label"><span class="num">03</span><span lang="en">The house</span><span lang="ja">お部屋・館内</span></span></legend>
+
+      <div class="q" data-scale="cleanliness" data-follow="cleanliness"><span class="ql"><span lang="en">Cleanliness</span><span lang="ja">清潔さ</span></span></div>
+      <div class="q" data-scale="sleep_comfort" data-follow="sleep_comfort"><span class="ql"><span lang="en">Beds &amp; sleep</span><span lang="ja">寝心地</span></span></div>
+      <div class="q" data-scale="comfort" data-follow="comfort"><span class="ql"><span lang="en">Room comfort</span><span lang="ja">お部屋の快適さ</span>
+        <span class="hint"><span lang="en">Temperature, lighting, bathroom, space</span><span lang="ja">室温・照明・浴室・広さ</span></span></span></div>
+      <div class="q" data-scale="wifi" data-follow="wifi"><span class="ql">Wi-Fi</span></div>
+
+
+      <div class="q">
+        <span class="ql"><span lang="en">Did you visit the gallery?</span><span lang="ja">ギャラリーはご覧になりましたか</span></span>
+        <div class="chips">
+          <label><input type="radio" name="gallery_visit" value="Yes, enjoyed it"><span><span lang="en">Yes, enjoyed it</span><span lang="ja">はい、楽しめた</span></span></label>
+          <label><input type="radio" name="gallery_visit" value="Yes, briefly"><span><span lang="en">Yes, briefly</span><span lang="ja">少しだけ</span></span></label>
+          <label><input type="radio" name="gallery_visit" value="No"><span><span lang="en">No</span><span lang="ja">いいえ</span></span></label>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="ql"><span lang="en">Anything missing or not working?</span><span lang="ja">不足していた物・不具合はありましたか</span>
+          <span class="hint"><span lang="en">Tick any that apply</span><span lang="ja">当てはまるものをすべてお選びください</span></span></span>
+        <div class="chips" id="fixList"></div>
+        <textarea class="fix-note" id="missing" name="missing_or_broken" aria-label="Other"></textarea>
+      </div>
+
+    </fieldset>
+
+    <!-- 04 Overall -->
+    <fieldset>
+      <legend><span class="label"><span class="num">04</span><span lang="en">Overall</span><span lang="ja">総合</span></span></legend>
+      <div class="q" data-scale="overall"><span class="ql"><span lang="en">Overall, how was your stay?</span><span lang="ja">ご滞在の総合評価</span></span></div>
+      <div class="q" data-scale="neighbourhood"><span class="ql"><span lang="en">The neighbourhood</span><span lang="ja">周辺環境</span></span></div>
+      <div class="q" data-scale="value"><span class="ql"><span lang="en">Value for money</span><span lang="ja">価格に対する満足度</span></span></div>
+
+      <div class="q">
+        <span class="ql"><span lang="en">How likely are you to recommend us to a friend?</span><span lang="ja">ご友人に当宿をすすめたいと思いますか</span></span>
+        <div class="scale nps" id="nps"></div>
+        <div class="ends"><span><span lang="en">Not likely</span><span lang="ja">すすめない</span></span><span><span lang="en">Very likely</span><span lang="ja">ぜひすすめたい</span></span></div>
+      </div>
+
+      <div class="q">
+        <label class="ql" for="loved"><span lang="en">What did you love?</span><span lang="ja">特に良かった点</span></label>
+        <textarea id="loved" name="loved"></textarea>
+      </div>
+      <div class="q">
+        <label class="ql" for="improve"><span lang="en">One thing we could do better</span><span lang="ja">改善してほしい点</span></label>
+        <textarea id="improve" name="improve"></textarea>
+      </div>
+
+      <div class="q">
+        <label class="ql" for="email"><span lang="en">Email</span><span lang="ja">メールアドレス</span><span class="opt"><span lang="en">optional — only if you'd like a reply or news</span><span lang="ja">任意（返信・お知らせをご希望の場合）</span></span></label>
+        <input type="email" id="email" name="email" autocomplete="email">
+      </div>
+      <label class="check"><input type="checkbox" name="ok_to_contact" value="Yes">
+        <span><span lang="en">Send me occasional news about exhibitions and offers.</span><span lang="ja">展示や特典のお知らせを受け取る。</span></span></label>
+    </fieldset>
+
+    <div class="submit">
+      <button class="btn" type="submit" id="sendBtn"><span lang="en">Send feedback</span><span lang="ja">送信する</span></button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </form>
+
+  <div class="thanks" id="thanks" tabindex="-1">
+    <span class="label"><span lang="en">Received</span><span lang="ja">送信完了</span></span>
+    <h1><span lang="en">Thank you — safe travels.</span><span lang="ja">ありがとうございました。どうぞお気をつけて。</span></h1>
+    <p class="intro"><span lang="en">We read every response. We hope to welcome you back to Senbonkita.</span><span lang="ja">いただいたご意見はすべて拝見しています。またのお越しを心よりお待ちしております。</span></p>
+  </div>
+</main>
+
+<footer>
+  <span>HERE / THERE</span>
+  <span><a href="mailto:hello@herethere.space">hello@herethere.space</a> · © 2026 ヒアゼア合同会社</span>
+</footer>
+
+<script>
+/* ── Paste the Google Apps Script web app URL here (ends in /exec) ── */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwCH5WKGzcGSjTrMESjBO9Jymg8N6gfAArivSo8Uc05C0Qlbg_QfTEkasNRBkJfOl_4Nw/exec';
+
+/* Build the 1–5 scales */
+document.querySelectorAll('[data-scale]').forEach(q => {
+  const name = q.dataset.scale;
+  const wrap = document.createElement('div');
+  wrap.className = 'scale';
+  for (let i = 1; i <= 5; i++) {
+    wrap.insertAdjacentHTML('beforeend', `<label><input type="radio" name="${name}" value="${i}" aria-label="${i}"><span>${i}</span></label>`);
+  }
+  q.appendChild(wrap);
+  q.insertAdjacentHTML('beforeend', '<div class="ends"><span><span lang="en">Poor</span><span lang="ja">不満</span></span><span><span lang="en">Excellent</span><span lang="ja">大変満足</span></span></div>');
+});
+/* 0–10 recommend scale */
+const nps = document.getElementById('nps');
+for (let i = 0; i <= 10; i++) {
+  nps.insertAdjacentHTML('beforeend', `<label><input type="radio" name="recommend" value="${i}" aria-label="${i}"><span>${i}</span></label>`);
+}
+
+/* Follow-ups: shown when a score is 3 or below */
+const FOLLOW = {
+  cleanliness: { name: 'clean_issues', en: 'What wasn\u2019t clean?', ja: '気になった箇所',
+    opts: [['Bedding / linen','寝具・リネン'],['Smell','におい'],['General cleanliness','全体的な清潔さ'],['Kitchen','キッチン'],['Toilet','トイレ'],['Shower / bath','シャワー・浴槽'],['Sink / mirror','洗面台・鏡'],['Fridge','冷蔵庫'],['Dishes / cutlery','食器・カトラリー'],['Towels','タオル'],['Windows / sills','窓・窓枠'],['Hair','髪の毛'],['Mould','カビ']] },
+  sleep_comfort: { name: 'sleep_issues', en: 'What got in the way?', ja: '眠りを妨げたもの',
+    opts: [['Pillow','枕'],['Mattress','マットレス'],['Duvet','掛け布団'],['Too warm','暑い'],['Too cold','寒い'],['Noise','音'],['Street noise','外の音'],['Air-con noise','エアコンの音'],['Early light / curtains','朝の光・カーテン']] },
+  comfort: { name: 'comfort_issues', en: 'What could be better?', ja: '改善してほしい点',
+    opts: [['Too cold','寒い'],['Too hot','暑い'],['Air-con / heater hard to use','冷暖房の操作が分かりにくい'],['Lighting','照明'],['Hot water / shower','お湯・シャワー'],['Seating','椅子・ソファ'],['Storage / space','収納・広さ']] },
+  wifi: { name: 'wifi_issues', en: 'What was the problem?', ja: 'どのような問題でしたか',
+    opts: [['Slow','遅い'],['Kept dropping','途切れる'],['Hard to connect','接続しにくい'],['Weak in bedroom','寝室で弱い']] }
+};
+const chip = (name, [en, ja], type = 'checkbox') =>
+  `<label><input type="${type}" name="${name}" value="${en}"><span><span lang="en">${en}</span><span lang="ja">${ja}</span></span></label>`;
+document.querySelectorAll('[data-follow]').forEach(q => {
+  const f = FOLLOW[q.dataset.follow];
+  const box = document.createElement('div');
+  box.className = 'follow';
+  box.innerHTML = `<span class="ql"><span lang="en">${f.en}</span><span lang="ja">${f.ja}</span></span>
+    <div class="chips">${f.opts.map(o => chip(f.name, o)).join('')}${chip(f.name, ['Other', 'その他'])}</div>
+    <input type="text" class="other-in" name="${f.name}_other" aria-label="Other" placeholder="">`;
+  q.appendChild(box);
+  const otherBox = box.querySelector(`input[value="Other"]`), otherIn = box.querySelector('.other-in');
+  otherBox.addEventListener('change', () => {
+    otherIn.classList.toggle('on', otherBox.checked);
+    if (otherBox.checked) otherIn.focus(); else otherIn.value = '';
+  });
+  q.querySelectorAll('.scale input').forEach(r => r.addEventListener('change', () => {
+    const low = Number(r.value) <= 3;
+    box.classList.toggle('on', low);
+    if (!low) { box.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false); otherIn.value = ''; otherIn.classList.remove('on'); }
+  }));
+});
+/* Fix-it list */
+const FIX = [['Shower drainage','シャワーの排水'],['Air-con / heater','冷暖房'],['Wi-Fi','Wi-Fi'],['Door / key box','扉・キーボックス'],['Smells','におい'],
+  ['Nothing — all good','特になし']];
+document.getElementById('fixList').innerHTML = FIX.map(o => chip('fix_list', o)).join('');
+
+/* Language: ?lang=ja, the browser language, or the toggle */
+const form = document.getElementById('fb');
+const langBtn = document.getElementById('langBtn');
+function setLang(l) {
+  document.body.classList.toggle('ja', l === 'ja');
+  document.documentElement.lang = l;
+  form.lang.value = l;
+  langBtn.textContent = l === 'ja' ? 'EN' : '日本語';
+  document.querySelectorAll('.other-in').forEach(i => i.placeholder = l === 'ja' ? 'その他（ご記入ください）' : 'Please tell us');
+  document.getElementById('missing').placeholder = l === 'ja' ? 'その他、お気づきの点をご記入ください' : 'Anything else? Tell us here';
+  document.title = l === 'ja' ? 'ご感想 · HERE 千本北' : 'Guest feedback · HERE Senbonkita';
+}
+const qp = new URLSearchParams(location.search);
+setLang(qp.get('lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : 'en'));
+langBtn.addEventListener('click', () => setLang(document.body.classList.contains('ja') ? 'en' : 'ja'));
+
+/* Prefill from link, e.g. /feedback?suite=Upper%20Suite%201&checkin=2027-01-12 */
+if (qp.get('suite')) { const r = form.querySelector(`input[name="suite"][value="${CSS.escape(qp.get('suite'))}"]`); if (r) r.checked = true; }
+if (qp.get('checkin')) form.checkin_date.value = qp.get('checkin');
+
+/* Submit */
+const err = document.getElementById('err');
+const btn = document.getElementById('sendBtn');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  err.textContent = '';
+  if (form.website.value) return;                       // bot trap
+  const data = new FormData(form);
+  data.delete('website');
+  const answered = [...data.entries()].filter(([k, v]) => k !== 'lang' && String(v).trim()).length;
+  if (!answered) {
+    err.textContent = document.body.classList.contains('ja') ? 'いずれかの項目にご回答ください。' : 'Please answer at least one question.';
+    return;
+  }
+  data.append('page_url', location.href);
+  btn.disabled = true;
+  try {
+    if (SHEET_URL) {
+      const out = new URLSearchParams();
+      new Set(data.keys()).forEach(k => out.append(k, data.getAll(k).filter(v => String(v).trim()).join(', ')));
+      await fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: out });
+    } else {
+      console.info('Preview mode — no SHEET_URL set. Would send:', Object.fromEntries(data));
+    }
+    document.body.classList.add('sent');
+    window.scrollTo({ top: 0 });
+    document.getElementById('thanks').focus();
+  } catch (x) {
+    err.textContent = document.body.classList.contains('ja')
+      ? '送信できませんでした。通信環境をご確認のうえ再度お試しいただくか、hello@herethere.space までご連絡ください。'
+      : 'Something went wrong. Please check your connection and try again, or email hello@herethere.space.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
