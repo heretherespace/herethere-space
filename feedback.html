@@ -126,8 +126,8 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
     <span class="label"><span lang="en">Guest feedback</span><span lang="ja">ご感想</span></span>
     <h1><span lang="en">Thank you for staying with us</span><span lang="ja">ご宿泊ありがとうございました</span></h1>
     <p class="intro">
-      <span lang="en">We're a small house and every note helps us get better. This takes about three minutes — answer as much or as little as you like.</span>
-      <span lang="ja">小さな宿だからこそ、いただくひと言ひと言を大切にしています。所要時間は約3分です。答えられる範囲でご記入ください。</span>
+      <span lang="en">We're a small house and every note helps us get better. It takes about two minutes.</span>
+      <span lang="ja">小さな宿だからこそ、いただくひと言ひと言を大切にしています。所要時間は約2分です。</span>
     </p>
   </div>
 
@@ -139,10 +139,6 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
     <fieldset>
       <legend><span class="label"><span class="num">01</span><span lang="en">Your stay</span><span lang="ja">ご滞在について</span></span></legend>
 
-      <div class="q">
-        <label class="ql" for="name"><span lang="en">Name</span><span lang="ja">お名前</span><span class="opt"><span lang="en">optional</span><span lang="ja">任意</span></span></label>
-        <input type="text" id="name" name="name" autocomplete="name">
-      </div>
 
       <div class="q">
         <span class="ql"><span lang="en">Where did you stay?</span><span lang="ja">ご宿泊のお部屋</span></span>
@@ -154,29 +150,7 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
         </div>
       </div>
 
-      <div class="q row2">
-        <div>
-          <label class="ql" for="checkin"><span lang="en">Check-in date</span><span lang="ja">チェックイン日</span></label>
-          <input type="date" id="checkin" name="checkin_date">
-        </div>
-        <div>
-          <label class="ql" for="guests"><span lang="en">Number of guests</span><span lang="ja">ご宿泊人数</span></label>
-          <select id="guests" name="guests">
-            <option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5–6</option><option>7–10</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="q">
-        <span class="ql"><span lang="en">What brought you to Osaka?</span><span lang="ja">大阪へのご旅行の目的</span></span>
-        <div class="chips">
-          <label><input type="radio" name="trip_purpose" value="Holiday"><span><span lang="en">Holiday</span><span lang="ja">観光</span></span></label>
-          <label><input type="radio" name="trip_purpose" value="Work"><span><span lang="en">Work</span><span lang="ja">仕事</span></span></label>
-          <label><input type="radio" name="trip_purpose" value="Family / friends"><span><span lang="en">Family / friends</span><span lang="ja">家族・友人</span></span></label>
-          <label><input type="radio" name="trip_purpose" value="Event / exhibition"><span><span lang="en">Event / exhibition</span><span lang="ja">イベント・展示</span></span></label>
-          <label><input type="radio" name="trip_purpose" value="Other"><span><span lang="en">Other</span><span lang="ja">その他</span></span></label>
-        </div>
-      </div>
 
       <div class="q">
         <span class="ql"><span lang="en">How did you find us?</span><span lang="ja">当宿を知ったきっかけ</span></span>
@@ -189,24 +163,18 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
           <label><input type="radio" name="found_via" value="Other"><span><span lang="en">Other</span><span lang="ja">その他</span></span></label>
         </div>
       </div>
+
+      <div class="q" data-scale="overall"><span class="ql"><span lang="en">Overall, how was your stay?</span><span lang="ja">ご滞在の総合評価</span></span></div>
     </fieldset>
 
     <!-- 02 Booking & arrival -->
     <fieldset>
-      <legend><span class="label"><span class="num">02</span><span lang="en">Check-in &amp; guides</span><span lang="ja">チェックイン・ガイド</span></span></legend>
+      <legend><span class="label"><span class="num">02</span><span lang="en">Check-in</span><span lang="ja">チェックイン</span></span></legend>
 
-      <div class="q" data-scale="pre_arrival_info">
-        <span class="ql"><span lang="en">Was the arrival guide clear?</span><span lang="ja">到着案内（アライバルガイド）は分かりやすかったですか</span>
-          <span class="hint"><span lang="en">Directions, door and key instructions sent before you arrived</span><span lang="ja">事前にお送りした道順・入館・鍵のご案内</span></span></span>
+      <div class="q" data-scale="checkin_ease" data-follow="checkin_ease">
+        <span class="ql"><span lang="en">How was check-in?</span><span lang="ja">チェックインはいかがでしたか</span>
+          <span class="hint"><span lang="en">Including the arrival guide: directions, door and key instructions</span><span lang="ja">到着案内（道順・入館・鍵のご案内）を含めて</span></span></span>
       </div>
-      <div class="q" data-scale="finding_house">
-        <span class="ql"><span lang="en">Finding the house</span><span lang="ja">宿までの道のり</span></span>
-      </div>
-      <div class="q" data-scale="checkin_ease">
-        <span class="ql"><span lang="en">Overall check-in experience</span><span lang="ja">チェックイン全体の満足度</span></span>
-      </div>
-      <div class="q" data-scale="house_guide"><span class="ql"><span lang="en">House guide</span><span lang="ja">ハウスガイド</span>
-        <span class="hint"><span lang="en">How-tos and neighbourhood tips during your stay</span><span lang="ja">設備の使い方・周辺のおすすめ情報</span></span></span></div>
       <div class="q">
         <label class="ql" for="checkin_comments"><span lang="en">Anything confusing or that held you up?</span><span lang="ja">分かりにくかった点・お困りになった点</span></label>
         <textarea id="checkin_comments" name="checkin_comments"></textarea>
@@ -218,20 +186,10 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
       <legend><span class="label"><span class="num">03</span><span lang="en">The house</span><span lang="ja">お部屋・館内</span></span></legend>
 
       <div class="q" data-scale="cleanliness" data-follow="cleanliness"><span class="ql"><span lang="en">Cleanliness</span><span lang="ja">清潔さ</span></span></div>
-      <div class="q" data-scale="sleep_comfort" data-follow="sleep_comfort"><span class="ql"><span lang="en">Beds &amp; sleep</span><span lang="ja">寝心地</span></span></div>
       <div class="q" data-scale="comfort" data-follow="comfort"><span class="ql"><span lang="en">Room comfort</span><span lang="ja">お部屋の快適さ</span>
-        <span class="hint"><span lang="en">Temperature, lighting, bathroom, space</span><span lang="ja">室温・照明・浴室・広さ</span></span></span></div>
-      <div class="q" data-scale="wifi" data-follow="wifi"><span class="ql">Wi-Fi</span></div>
+        <span class="hint"><span lang="en">Beds, sleep, temperature, bathroom</span><span lang="ja">寝心地・室温・浴室など</span></span></span></div>
 
 
-      <div class="q">
-        <span class="ql"><span lang="en">Did you visit the gallery?</span><span lang="ja">ギャラリーはご覧になりましたか</span></span>
-        <div class="chips">
-          <label><input type="radio" name="gallery_visit" value="Yes, enjoyed it"><span><span lang="en">Yes, enjoyed it</span><span lang="ja">はい、楽しめた</span></span></label>
-          <label><input type="radio" name="gallery_visit" value="Yes, briefly"><span><span lang="en">Yes, briefly</span><span lang="ja">少しだけ</span></span></label>
-          <label><input type="radio" name="gallery_visit" value="No"><span><span lang="en">No</span><span lang="ja">いいえ</span></span></label>
-        </div>
-      </div>
 
       <div class="q">
         <span class="ql"><span lang="en">Anything missing or not working?</span><span lang="ja">不足していた物・不具合はありましたか</span>
@@ -244,16 +202,8 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
 
     <!-- 04 Overall -->
     <fieldset>
-      <legend><span class="label"><span class="num">04</span><span lang="en">Overall</span><span lang="ja">総合</span></span></legend>
-      <div class="q" data-scale="overall"><span class="ql"><span lang="en">Overall, how was your stay?</span><span lang="ja">ご滞在の総合評価</span></span></div>
-      <div class="q" data-scale="neighbourhood"><span class="ql"><span lang="en">The neighbourhood</span><span lang="ja">周辺環境</span></span></div>
-      <div class="q" data-scale="value"><span class="ql"><span lang="en">Value for money</span><span lang="ja">価格に対する満足度</span></span></div>
+      <legend><span class="label"><span class="num">04</span><span lang="en">Final thoughts</span><span lang="ja">最後に</span></span></legend>
 
-      <div class="q">
-        <span class="ql"><span lang="en">How likely are you to recommend us to a friend?</span><span lang="ja">ご友人に当宿をすすめたいと思いますか</span></span>
-        <div class="scale nps" id="nps"></div>
-        <div class="ends"><span><span lang="en">Not likely</span><span lang="ja">すすめない</span></span><span><span lang="en">Very likely</span><span lang="ja">ぜひすすめたい</span></span></div>
-      </div>
 
       <div class="q">
         <label class="ql" for="loved"><span lang="en">What did you love?</span><span lang="ja">特に良かった点</span></label>
@@ -265,11 +215,9 @@ footer{border-top:1px solid var(--line);padding:28px var(--gut);font-size:var(--
       </div>
 
       <div class="q">
-        <label class="ql" for="email"><span lang="en">Email</span><span lang="ja">メールアドレス</span><span class="opt"><span lang="en">optional — only if you'd like a reply or news</span><span lang="ja">任意（返信・お知らせをご希望の場合）</span></span></label>
+        <label class="ql" for="email"><span lang="en">Email</span><span lang="ja">メールアドレス</span><span class="opt"><span lang="en">optional — if you'd like a reply</span><span lang="ja">任意（返信をご希望の場合）</span></span></label>
         <input type="email" id="email" name="email" autocomplete="email">
       </div>
-      <label class="check"><input type="checkbox" name="ok_to_contact" value="Yes">
-        <span><span lang="en">Send me occasional news about exhibitions and offers.</span><span lang="ja">展示や特典のお知らせを受け取る。</span></span></label>
     </fieldset>
 
     <div class="submit">
@@ -305,22 +253,15 @@ document.querySelectorAll('[data-scale]').forEach(q => {
   q.appendChild(wrap);
   q.insertAdjacentHTML('beforeend', '<div class="ends"><span><span lang="en">Poor</span><span lang="ja">不満</span></span><span><span lang="en">Excellent</span><span lang="ja">大変満足</span></span></div>');
 });
-/* 0–10 recommend scale */
-const nps = document.getElementById('nps');
-for (let i = 0; i <= 10; i++) {
-  nps.insertAdjacentHTML('beforeend', `<label><input type="radio" name="recommend" value="${i}" aria-label="${i}"><span>${i}</span></label>`);
-}
 
 /* Follow-ups: shown when a score is 3 or below */
 const FOLLOW = {
+  checkin_ease: { name: 'checkin_issues', en: 'What made it harder?', ja: '分かりにくかった点',
+    opts: [['Finding the house','宿の場所'],['Key box / door','鍵・キーボックス'],['Arrival guide unclear','到着案内が分かりにくい'],['Check-in time','チェックイン時間'],['Luggage / stairs','荷物・階段'],['Couldn\u2019t reach you','連絡がつかなかった'],['Room not ready','お部屋の準備ができていなかった']] },
   cleanliness: { name: 'clean_issues', en: 'What wasn\u2019t clean?', ja: '気になった箇所',
     opts: [['Bedding / linen','寝具・リネン'],['Smell','におい'],['General cleanliness','全体的な清潔さ'],['Kitchen','キッチン'],['Toilet','トイレ'],['Shower / bath','シャワー・浴槽'],['Sink / mirror','洗面台・鏡'],['Fridge','冷蔵庫'],['Dishes / cutlery','食器・カトラリー'],['Towels','タオル'],['Windows / sills','窓・窓枠'],['Hair','髪の毛'],['Mould','カビ']] },
-  sleep_comfort: { name: 'sleep_issues', en: 'What got in the way?', ja: '眠りを妨げたもの',
-    opts: [['Pillow','枕'],['Mattress','マットレス'],['Duvet','掛け布団'],['Too warm','暑い'],['Too cold','寒い'],['Noise','音'],['Street noise','外の音'],['Air-con noise','エアコンの音'],['Early light / curtains','朝の光・カーテン']] },
   comfort: { name: 'comfort_issues', en: 'What could be better?', ja: '改善してほしい点',
-    opts: [['Too cold','寒い'],['Too hot','暑い'],['Air-con / heater hard to use','冷暖房の操作が分かりにくい'],['Lighting','照明'],['Hot water / shower','お湯・シャワー'],['Seating','椅子・ソファ'],['Storage / space','収納・広さ']] },
-  wifi: { name: 'wifi_issues', en: 'What was the problem?', ja: 'どのような問題でしたか',
-    opts: [['Slow','遅い'],['Kept dropping','途切れる'],['Hard to connect','接続しにくい'],['Weak in bedroom','寝室で弱い']] }
+    opts: [['Bed / mattress','ベッド・マットレス'],['Pillows','枕'],['Too cold','寒い'],['Too hot','暑い'],['Noise','音'],['Air-con / heater','冷暖房'],['Hot water / shower','お湯・シャワー']] }
 };
 const chip = (name, [en, ja], type = 'checkbox') =>
   `<label><input type="${type}" name="${name}" value="${en}"><span><span lang="en">${en}</span><span lang="ja">${ja}</span></span></label>`;
@@ -364,9 +305,8 @@ const qp = new URLSearchParams(location.search);
 setLang(qp.get('lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : 'en'));
 langBtn.addEventListener('click', () => setLang(document.body.classList.contains('ja') ? 'en' : 'ja'));
 
-/* Prefill from link, e.g. /feedback?suite=Upper%20Suite%201&checkin=2027-01-12 */
+/* Prefill from link, e.g. /feedback?suite=Upper%20Suite%201 */
 if (qp.get('suite')) { const r = form.querySelector(`input[name="suite"][value="${CSS.escape(qp.get('suite'))}"]`); if (r) r.checked = true; }
-if (qp.get('checkin')) form.checkin_date.value = qp.get('checkin');
 
 /* Submit */
 const err = document.getElementById('err');
