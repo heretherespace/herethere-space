@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Wine &amp; Sake — HERE Senbonkita</title>
+<title>HERE Senbonkita · Wine</title>
+<meta name="claude:search" content="A bilingual English and Japanese wine and sake list for guests of a small guesthouse. Guests select one or more bottles, see a bundle discount for two or more, confirm their age and go to a secure card checkout. Clean photo-led product cards in a three-column grid with a sticky selection bar at the bottom.">
 <meta name="description" content="Wine and sake at HERE Senbonkita, for guests of the house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,8 +13,9 @@
 <link rel="stylesheet" href="../styles.css">
 <!--
   WINE PAGE — reached from the QR code on every bottle (https://herethere.space/wine/). Not in the menu, not indexed.
-  Shows every wine in wines.js. Guests select one or more bottles; 2 or more get the bundle discount (BUNDLE_OFF in wines.js).
-  A bar at the bottom shows the selection, the total and the Buy button. Edit wines, prices and Stripe links in wines.js.
+  Shows every wine in wines.js. Guests select one or more bottles; 2 get BUNDLE_OFF, 3 or more get BUNDLE_OFF_3 (both in wines.js).
+  A bar at the bottom shows the selection, the total and the Buy button. Edit wines and prices in wines.js.
+  Buy goes to the Cloudflare Worker (CHECKOUT_URL in wines.js), which opens Stripe Checkout and adds the bundle discount.
 -->
 <style>
   /* Wine page: every wine in the house on one page. Uses the site's grid, type and buttons. */
@@ -49,6 +51,7 @@
   .w-note{font-size:var(--t-small); color:var(--soft); line-height:1.6; max-width:52ch;}
   .w-thanks{grid-column:1 / -1; padding:var(--s2); background:var(--tint); margin-bottom:var(--s3);}
   .w-thanks .h3{margin-bottom:6px;}
+  .w-thanks .w-next{margin-top:10px; color:var(--ink);}
   .w-foot{grid-column:1 / 7; margin-top:var(--s3); display:flex; flex-direction:column; gap:var(--s1);}
 
   /* the bar along the bottom: selection, total, age tick, Buy */
@@ -79,7 +82,7 @@
   html[lang="ja"] .label, html[lang="ja"] .btn, html[lang="ja"] .w-pay li, html[lang="ja"] .w-offer{letter-spacing:.08em;}
   html[lang="ja"] .lead, html[lang="ja"] .w-note{line-height:1.8;}
 </style>
-<script src="wines.js"></script>
+<script src="wines.js?v=3"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -126,6 +129,7 @@ var T = {
     title: "Wine & Sake",
     lead: "A few bottles we like, for guests of the house.\nPay here and open one (or two) tonight.",
     offer: "Any 2 bottles: {n}% off",
+    offer3: "3 bottles: {n}% off",
     tax: "tax incl.",
     age: "I am 20 or over.",
     select: "Select",
@@ -134,19 +138,22 @@ var T = {
     sold: "Sold out",
     one: "1 bottle", many: "{n} bottles",
     addOne: "Add a second bottle for {n}% off",
+    addThird: "Add a third bottle for {n}% off",
     bundle: "Bundle · {n}% off",
     buy1: "Buy this bottle", buyN: "Buy {n} bottles",
     card: "Card",
     payLabel: "Ways to pay",
     note: "You choose how to pay on the next screen, a secure checkout by Stripe. Once paid, the bottles are yours to open.",
     thanks: "Thank you",
-    thanksNote: "Your payment for {wine} went through and a receipt is on its way by email. Enjoy."
+    thanksNote: "Your payment for {wine} went through and a receipt is on its way by email. Enjoy.",
+    nextOffer: "Fancy the last bottle too? Use code {code} at checkout for {n}% off."
   },
   ja: {
     footer: "ご宿泊のお客様へ",
     title: "ワインと日本酒",
     lead: "ご宿泊のお客様のために選んだお酒です。\nこちらでお支払いいただき、今夜一本（あるいは二本）お楽しみください。",
     offer: "2本お選びで{n}%オフ",
+    offer3: "3本で{n}%オフ",
     tax: "税込",
     age: "20歳以上です。",
     select: "選ぶ",
@@ -155,18 +162,21 @@ var T = {
     sold: "売り切れ",
     one: "1本", many: "{n}本",
     addOne: "もう1本お選びいただくと{n}%オフ",
+    addThird: "あと1本で{n}%オフ",
     bundle: "セット · {n}%オフ",
     buy1: "このボトルを購入する", buyN: "{n}本を購入する",
     card: "カード",
     payLabel: "お支払い方法",
     note: "お支払い方法は次の画面でお選びいただけます（Stripeによる安全な決済）。お支払い後、すぐにお楽しみいただけます。",
     thanks: "ありがとうございます",
-    thanksNote: "{wine}のお支払いが完了しました。領収書はメールでお送りします。どうぞごゆっくりお楽しみください。"
+    thanksNote: "{wine}のお支払いが完了しました。領収書はメールでお送りします。どうぞごゆっくりお楽しみください。",
+    nextOffer: "残りの1本もいかがですか？お支払い画面でコード {code} をご入力いただくと{n}%オフになります。"
   }
 };
 
 (function(){
   var root = document.getElementById('wine-root');
+  var B3 = (typeof BUNDLE_OFF_3 === 'number') ? BUNDLE_OFF_3 : 0;   // 3+ bottles discount, from wines.js
   var q = new URLSearchParams(location.search);
 
   // Language: ?lang=ja / ?lang=en, else the visitor's last choice, else their phone's language.
@@ -198,11 +208,16 @@ var T = {
   var paid = (q.get('paid') || '').toLowerCase().split(',').map(byCode).filter(Boolean);
   if (paid.length) {
     html += '<div class="w-thanks" role="status"><p class="h3">' + esc(t.thanks) + '</p><p class="small">' +
-            esc(t.thanksNote).replace('{wine}', paid.map(function(x){ return esc(nameOf(x)); }).join(ja ? '、' : ' & ')) + '</p></div>';
+            esc(t.thanksNote).replace('{wine}', paid.map(function(x){ return esc(nameOf(x)); }).join(ja ? '、' : ' & ')) + '</p>' +
+            // After a 2-bottle order, offer a code for one of the bottles they didn't buy (NEXT_CODE / NEXT_OFF in wines.js).
+            (typeof NEXT_CODE === 'string' && NEXT_CODE && paid.length >= 2 && WINES.some(function(x){ return paid.indexOf(x) < 0 && x.price > 0 && !x.soldOut; })
+              ? '<p class="small w-next">' + esc(fill(t.nextOffer, NEXT_OFF)).replace('{code}', '<strong>' + esc(NEXT_CODE) + '</strong>') + '</p>' : '') +
+            '</div>';
   }
   html += '<div class="w-intro stack-v"><span class="label sh">' + esc(t.title) + '</span>' +
           '<p class="lead">' + esc(t.lead).replace(/\n/g, '<br>') + '</p>' +
-          (BUNDLE_OFF ? '<span class="w-offer">' + esc(fill(t.offer, BUNDLE_OFF)) + '</span>' : '') + '</div>';
+          (BUNDLE_OFF ? '<span class="w-offer">' + esc(fill(t.offer, BUNDLE_OFF)) + '</span>' : '') +
+          (B3 && WINES.length >= 3 ? ' <span class="w-offer">' + esc(fill(t.offer3, B3)) + '</span>' : '') + '</div>';
 
   html += '<div class="trio w-list3">' + WINES.map(function(x){
     var photo = x.photo ? '<img src="' + esc(x.photo) + '" alt="' + esc(x.name) + '">' : '<div class="ph">[photo]</div>';
@@ -247,10 +262,10 @@ var T = {
     if (!n) return;
     var items = picked.map(byCode);
     var sum = items.reduce(function(a, x){ return a + x.price; }, 0);
-    var off = n >= 2 ? BUNDLE_OFF : 0;
+    var off = n >= 3 && B3 ? B3 : (n >= 2 ? BUNDLE_OFF : 0);
     var total = Math.round(sum * (100 - off) / 100);
     document.getElementById('bar-count').textContent = n === 1 ? t.one : fill(t.many, n);
-    document.getElementById('bar-names').textContent = n === 1 && BUNDLE_OFF ? fill(t.addOne, BUNDLE_OFF) : items.map(nameOf).join(ja ? '、' : ' · ');
+    document.getElementById('bar-names').textContent = n === 1 && BUNDLE_OFF ? fill(t.addOne, BUNDLE_OFF) : (n === 2 && B3 && WINES.length >= 3 ? fill(t.addThird, B3) : items.map(nameOf).join(ja ? '、' : ' · '));
     document.getElementById('bar-total').innerHTML = (off ? '<s>' + yen(sum) + '</s>' : '') + yen(total) +
       (off ? '<span class="tag">' + esc(fill(t.bundle, off)) + '</span>' : '<span class="tag" style="color:var(--soft)">' + esc(t.tax) + '</span>');
     var href = linkFor(picked);
