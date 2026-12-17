@@ -29,7 +29,15 @@ var CHECKOUT_URL = "https://wine.thth.sg/";
 var MOCK_CHECKOUT = false;
 
 /* Bundle discount, in %, when a guest selects 2 or more bottles. 0 = no bundle offer. */
-var BUNDLE_OFF = 15;
+var BUNDLE_OFF = 10;
+
+/* Bigger discount, in %, when a guest selects 3 or more bottles. 0 = off. Keep equal to the BUNDLE_COUPON_3 coupon in Stripe. */
+var BUNDLE_OFF_3 = 0;
+
+/* After a 2-bottle order, the thank-you note offers this promotion code for the next bottle. "" = no offer.
+   Create it in Stripe as a promotion code with NEXT_OFF % off. */
+var NEXT_CODE = "THIRD15";
+var NEXT_OFF = 15;
 
 /* Payment methods listed under the buttons — keep in step with what is switched on in Stripe. */
 var PAY_WITH = ["Card", "Apple Pay", "Google Pay", "Link", "Amazon Pay"];
