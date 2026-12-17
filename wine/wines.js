@@ -44,7 +44,7 @@ var PAY_WITH = ["Card", "Apple Pay", "Google Pay", "Link", "Amazon Pay"];
 
 var WINES = [
   {
-    code: "wine1",
+    code: "wine3",
     name: "Mille Beauté Merlot",
     jp: "ミリ ボーテ メルロー",
     meta: "Red · Merlot · 2025 · Nagano",
@@ -68,7 +68,7 @@ var WINES = [
     soldOut: false
   },
   {
-    code: "wine3",
+    code: "wine1",
     name: "Hanatomoe Mizumoto",
     jp: "花巴 水もと×水もと",
     meta: "Sake · Mizumoto · 2024 · Nara",
