@@ -230,9 +230,9 @@ var T = {
 
   function key(codes){ return codes.join(','); }
   function linkFor(codes){
-    if (codes.length === 1) { var w = byCode(codes[0]); if (w.stripe) return w.stripe; }
-    else if (BUNDLES[key(codes)]) return BUNDLES[key(codes)];
-    return MOCK_CHECKOUT ? 'checkout-mock.html?items=' + encodeURIComponent(key(codes)) + '&lang=' + lang : '';
+    var q = '?items=' + encodeURIComponent(key(codes)) + '&lang=' + lang;
+    if (typeof CHECKOUT_URL === 'string' && CHECKOUT_URL) return CHECKOUT_URL + q;
+    return MOCK_CHECKOUT ? 'checkout-mock.html' + q : '';
   }
   function render(){
     Array.prototype.forEach.call(root.querySelectorAll('.w-pick'), function(b){
