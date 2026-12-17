@@ -9,7 +9,7 @@
      meta      details line in English      metaJa    details line in Japanese
      text      description in English       textJa    description in Japanese
      price     in yen, tax included, number only (e.g. 7800)
-     photo     path to the photo, e.g. "images/wine-mille-beaute-merlot.jpg" (portrait 4:5). "" = grey box.
+     photo     path to the photo, e.g. "../images/wine-mille-beaute-merlot.jpg" (portrait 4:5). "" = grey box.
      soldOut   true shows "Sold out" instead of the button
 
    STRIPE — checkout runs through the Cloudflare Worker (CHECKOUT_URL below). No Payment Links needed.
@@ -44,7 +44,7 @@ var WINES = [
     text: "From a former teacher's vineyard in Komoro, below Mt Asama; the dog on the label is his. Wild yeast, old French oak, nothing added. Silky, a little smoky, with bright mountain acidity.",
     textJa: "元高校教師の中根さんが、浅間山のふもと・小諸の畑で育てたメルロー。ラベルの犬は中根さんの愛犬です。野生酵母で発酵、古樽で熟成、無添加・無濾過。シルキーでほのかにスモーキー、高原らしい澄んだ酸。",
     price: 7800,
-    photo: "images/wine-mille-beaute-merlot.jpg",
+    photo: "../images/wine-mille-beaute-merlot.jpg",
     soldOut: false
   },
   {
@@ -56,7 +56,7 @@ var WINES = [
     text: "An Osaka special! From Fujimaru's own vines in Kashiwara & aged 17 months in clay kvevri. Soft and supple, good with grilled or braised red meat. Unfiltered, so a little sediment is natural.",
     textJa: "大阪ならではの一本！島之内フジマル醸造所が柏原の自社畑で育て、クヴェヴリ（素焼きの甕）で17か月熟成。やわらかく、しなやかな口当たり。赤身肉のグリルや煮込みに。無濾過のため、澱が出ることがあります。",
     price: 6600,
-    photo: "images/wine-fujimaru-papilles-merlot.jpg",
+    photo: "../images/wine-fujimaru-papilles-merlot.jpg",
     soldOut: false
   },
   {
@@ -68,6 +68,6 @@ var WINES = [
     text: "From Miyoshino Jozo in Yoshino, brewed by mizumoto, an old Nara method, with no added yeast.\n\nLively acidity and a full, juicy body; good chilled or at room temperature.",
     textJa: "吉野の美吉野醸造が、奈良に伝わる古い製法「水もと」で、酵母を加えずに醸した一本。\n\nいきいきとした酸と、ふくよかでジューシーな味わい。冷やしても、常温でも。",
     price: 4800,
-    photo: "images/sake-hanatomoe-mizumoto.jpg",
+    photo: "../images/sake-hanatomoe-mizumoto.jpg",
     soldOut: false
   }];
