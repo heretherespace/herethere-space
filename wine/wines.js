@@ -79,3 +79,34 @@ var WINES = [
     photo: "../images/sake-hanatomoe-mizumoto.jpg",
     soldOut: false
   }];
+
+/* ============================================================
+   OBJECTS — the second tab (https://herethere.space/wine/#objects). Same fields as the wines.
+   In Stripe, give each object's price the lookup key = its code (obj1, obj2, ...), JPY, tax incl.
+   Objects never get the bottle bundle discount and don't need the age tick.
+   ============================================================ */
+var OBJECTS = [
+  {
+    code: "obj1",
+    name: "Ab Ovo Aroma Diffuser",
+    jp: "アブ・オーヴォ アロマディフューザー",
+    meta: "Aroma diffuser · Ceramic stone, wood · ode",
+    metaJa: "アロマディフューザー · セラミックストーン、木 · ode",
+    text: "From the beginning, formed in the shape of an egg. Ab Ovo draws on that as a form of origin and containment, holding fragrance within porous stone and a wooden box before releasing it slowly into the space.",
+    textJa: "「はじまり」をかたどった、卵のかたち。Ab Ovoは起源と包むことをテーマに、香りを多孔質の石と木箱に閉じ込め、空間へゆっくりと放ちます。",
+    price: 17500,
+    photo: "https://cdn.shopify.com/s/files/1/0743/0484/8057/files/01_AbOvoAromaDifusser.png?v=1785742229&width=900",
+    soldOut: false
+  },
+  {
+    code: "obj2",
+    name: "Spīra Incense Holder",
+    jp: "スピーラ インセンスホルダー",
+    meta: "Incense holder · Stainless steel · ode",
+    metaJa: "インセンスホルダー · ステンレス · ode",
+    text: "Ten circles, formed as a continuum. Spīra holds several kinds of incense, and with a backflow cone draws the smoke into a slow spiral. Turn it over and it becomes a candle stand.",
+    textJa: "ひと続きにつながる、10の円。さまざまなお香に対応し、倒流香を使えば煙がゆるやかな螺旋を描きます。裏返せばキャンドルスタンドにも。",
+    price: 20500,
+    photo: "https://cdn.shopify.com/s/files/1/0743/0484/8057/files/01_SpiraIncenseHolder.png?v=1785742151&width=900",
+    soldOut: false
+  }];

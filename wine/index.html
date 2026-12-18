@@ -52,6 +52,11 @@
   .w-thanks{grid-column:1 / -1; padding:var(--s2); background:var(--tint); margin-bottom:var(--s3);}
   .w-thanks .h3{margin-bottom:6px;}
   .w-thanks .w-next{margin-top:10px; color:var(--ink);}
+  .w-tabs{display:flex; flex-wrap:wrap; gap:6px 28px;}
+  .w-tabs a{text-decoration:none; color:var(--soft); padding-bottom:4px; border-bottom:1px solid transparent;}
+  .w-tabs a:hover{color:var(--ink);}
+  .w-tabs a[aria-current="page"]{color:var(--ink); border-bottom-color:var(--ink);}
+  .w-hide{display:none !important;}
   .w-foot{grid-column:1 / 7; margin-top:var(--s3); display:flex; flex-direction:column; gap:var(--s1);}
 
   /* the bar along the bottom: selection, total, age tick, Buy */
@@ -82,7 +87,7 @@
   html[lang="ja"] .label, html[lang="ja"] .btn, html[lang="ja"] .w-pay li, html[lang="ja"] .w-offer{letter-spacing:.08em;}
   html[lang="ja"] .lead, html[lang="ja"] .w-note{line-height:1.8;}
 </style>
-<script src="wines.js?v=3"></script>
+<script src="wines.js?v=4"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -146,7 +151,12 @@ var T = {
     note: "You choose how to pay on the next screen, a secure checkout by Stripe. Once paid, the bottles are yours to open.",
     thanks: "Thank you",
     thanksNote: "Your payment for {wine} went through and a receipt is on its way by email. Enjoy.",
-    nextOffer: "Fancy the last bottle too? Use code {code} at checkout for {n}% off."
+    nextOffer: "Fancy the last bottle too? Use code {code} at checkout for {n}% off.",
+    oTitle: "Objects",
+    oLead: "Objects by ode that we use around the house.\nIf one stays with you, take it home.",
+    oOne: "1 piece", oMany: "{n} pieces",
+    oBuy1: "Buy this piece", oBuyN: "Buy {n} pieces",
+    oNote: "You choose how to pay on the next screen, a secure checkout by Stripe. Once paid, we'll be in touch about handing it over."
   },
   ja: {
     footer: "ご宿泊のお客様へ",
@@ -170,7 +180,12 @@ var T = {
     note: "お支払い方法は次の画面でお選びいただけます（Stripeによる安全な決済）。お支払い後、すぐにお楽しみいただけます。",
     thanks: "ありがとうございます",
     thanksNote: "{wine}のお支払いが完了しました。領収書はメールでお送りします。どうぞごゆっくりお楽しみください。",
-    nextOffer: "残りの1本もいかがですか？お支払い画面でコード {code} をご入力いただくと{n}%オフになります。"
+    nextOffer: "残りの1本もいかがですか？お支払い画面でコード {code} をご入力いただくと{n}%オフになります。",
+    oTitle: "オブジェ",
+    oLead: "この家で使っている、odeのオブジェです。\n気に入ったものは、お持ち帰りいただけます。",
+    oOne: "1点", oMany: "{n}点",
+    oBuy1: "購入する", oBuyN: "{n}点を購入する",
+    oNote: "お支払い方法は次の画面でお選びいただけます（Stripeによる安全な決済）。お支払い後、お受け取りについてご連絡いたします。"
   }
 };
 
@@ -194,53 +209,78 @@ var T = {
   function altOf(x){ var a = ja ? x.name : x.jp; return a && a !== nameOf(x) ? a : ''; }
   function metaOf(x){ return ja && x.metaJa ? x.metaJa : x.meta; }
   function textOf(x){ return ja && x.textJa ? x.textJa : x.text; }
-  function byCode(c){ return WINES.filter(function(x){ return x.code === c; })[0]; }
+  var OBJ = (typeof OBJECTS !== 'undefined' && OBJECTS) || [];
+  var ALL = WINES.concat(OBJ);
+  function byCode(c){ return ALL.filter(function(x){ return x.code === c; })[0]; }
+  function isObj(x){ return OBJ.indexOf(x) > -1; }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.lang a'), function(a){
-    var u = new URLSearchParams(location.search); u.set('lang', a.dataset.lang); a.href = '?' + u.toString() + location.hash;
-    a.setAttribute('aria-current', a.dataset.lang === lang ? 'true' : 'false');
-  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){ el.textContent = t[el.dataset.t]; });
-  document.title = t.title + ' — HERE Senbonkita';
+
+  // ---- which tab: #objects, or the tab of a paid / linked item, else wine ----
+  var paid = (q.get('paid') || '').toLowerCase().split(',').map(byCode).filter(Boolean);
+  var start = !paid.length && byCode(location.hash.slice(1));
+  var tab = (location.hash === '#objects' || (start && isObj(start)) || (paid.length && paid.every(isObj))) && OBJ.length ? 'objects' : 'wine';
+  function items(){ return tab === 'objects' ? OBJ : WINES; }
+
+  function setLangLinks(){
+    Array.prototype.forEach.call(document.querySelectorAll('.lang a'), function(a){
+      var u = new URLSearchParams(location.search); u.set('lang', a.dataset.lang); u.delete('paid');
+      a.href = '?' + u.toString() + (tab === 'objects' ? '#objects' : '');
+      a.setAttribute('aria-current', a.dataset.lang === lang ? 'true' : 'false');
+    });
+  }
 
   // ---- page ----
-  var html = '';
-  var paid = (q.get('paid') || '').toLowerCase().split(',').map(byCode).filter(Boolean);
+  var thanks = '';
   if (paid.length) {
-    html += '<div class="w-thanks" role="status"><p class="h3">' + esc(t.thanks) + '</p><p class="small">' +
+    var paidWine = paid.filter(function(x){ return !isObj(x); });
+    thanks = '<div class="w-thanks" role="status"><p class="h3">' + esc(t.thanks) + '</p><p class="small">' +
             esc(t.thanksNote).replace('{wine}', paid.map(function(x){ return esc(nameOf(x)); }).join(ja ? '、' : ' & ')) + '</p>' +
             // After a 2-bottle order, offer a code for one of the bottles they didn't buy (NEXT_CODE / NEXT_OFF in wines.js).
-            (typeof NEXT_CODE === 'string' && NEXT_CODE && paid.length >= 2 && WINES.some(function(x){ return paid.indexOf(x) < 0 && x.price > 0 && !x.soldOut; })
+            (typeof NEXT_CODE === 'string' && NEXT_CODE && paidWine.length >= 2 && WINES.some(function(x){ return paid.indexOf(x) < 0 && x.price > 0 && !x.soldOut; })
               ? '<p class="small w-next">' + esc(fill(t.nextOffer, NEXT_OFF)).replace('{code}', '<strong>' + esc(NEXT_CODE) + '</strong>') + '</p>' : '') +
             '</div>';
   }
-  html += '<div class="w-intro stack-v"><span class="label sh">' + esc(t.title) + '</span>' +
-          '<p class="lead">' + esc(t.lead).replace(/\n/g, '<br>') + '</p>' +
-          (BUNDLE_OFF ? '<span class="w-offer">' + esc(fill(t.offer, BUNDLE_OFF)) + '</span>' : '') +
-          (B3 && WINES.length >= 3 ? ' <span class="w-offer">' + esc(fill(t.offer3, B3)) + '</span>' : '') + '</div>';
 
-  html += '<div class="trio w-list3">' + WINES.map(function(x){
-    var photo = x.photo ? '<img src="' + esc(x.photo) + '" alt="' + esc(x.name) + '">' : '<div class="ph">[photo]</div>';
-    var label = x.soldOut ? t.sold : (x.price > 0 ? t.select : t.soon);
-    return '<article class="w-card" id="' + esc(x.code) + '">' +
-        '<figure class="w-photo">' + photo + '<span class="w-tick" aria-hidden="true">✓</span></figure>' +
-        '<div class="w-name"><h2>' + esc(nameOf(x)) + '</h2>' +
-        (altOf(x) ? '<p class="w-alt">' + esc(altOf(x)) + '</p>' : '') + '</div>' +
-        '<p class="w-meta">' + esc(metaOf(x)) + '</p>' +
-        '<p class="w-text">' + esc(textOf(x)).replace(/\n/g, '<br>') + '</p>' +
-        '<p class="w-price">' + (x.price > 0 ? yen(x.price) + '<small>' + esc(t.tax) + '</small>' : '—') + '</p>' +
-        '<button type="button" class="btn w-pick" data-code="' + esc(x.code) + '" aria-pressed="false"' + (x.soldOut || !(x.price > 0) ? ' disabled' : '') + '>' + esc(label) + '</button>' +
-      '</article>';
-  }).join('') + '</div>';
+  function draw(){
+    var o = tab === 'objects';
+    document.title = (o ? t.oTitle : t.title) + ' — HERE Senbonkita';
+    var tabs = OBJ.length
+      ? '<nav class="w-tabs label sh" aria-label="Sections">' +
+          '<a href="#wine" data-tab="wine"' + (o ? '' : ' aria-current="page"') + '>' + esc(t.title) + '</a>' +
+          '<a href="#objects" data-tab="objects"' + (o ? ' aria-current="page"' : '') + '>' + esc(t.oTitle) + '</a></nav>'
+      : '<span class="label sh">' + esc(t.title) + '</span>';
+    var html = thanks;
+    html += '<div class="w-intro stack-v">' + tabs +
+            '<p class="lead">' + esc(o ? t.oLead : t.lead).replace(/\n/g, '<br>') + '</p>' +
+            (!o && BUNDLE_OFF ? '<span class="w-offer">' + esc(fill(t.offer, BUNDLE_OFF)) + '</span>' : '') +
+            (!o && B3 && WINES.length >= 3 ? ' <span class="w-offer">' + esc(fill(t.offer3, B3)) + '</span>' : '') + '</div>';
 
-  html += '<div class="w-foot">' +
-            '<ul class="w-pay" aria-label="' + esc(t.payLabel) + '">' + PAY_WITH.map(function(x){ return '<li>' + esc(x === 'Card' ? t.card : x) + '</li>'; }).join('') + '</ul>' +
-            '<p class="w-note">' + esc(t.note) + '</p>' +
-          '</div>';
-  root.innerHTML = html;
+    html += '<div class="trio w-list3">' + items().map(function(x){
+      var photo = x.photo ? '<img src="' + esc(x.photo) + '" alt="' + esc(x.name) + '">' : '<div class="ph">[photo]</div>';
+      var label = x.soldOut ? t.sold : (x.price > 0 ? t.select : t.soon);
+      return '<article class="w-card" id="' + esc(x.code) + '">' +
+          '<figure class="w-photo">' + photo + '<span class="w-tick" aria-hidden="true">✓</span></figure>' +
+          '<div class="w-name"><h2>' + esc(nameOf(x)) + '</h2>' +
+          (altOf(x) ? '<p class="w-alt">' + esc(altOf(x)) + '</p>' : '') + '</div>' +
+          '<p class="w-meta">' + esc(metaOf(x)) + '</p>' +
+          '<p class="w-text">' + esc(textOf(x)).replace(/\n/g, '<br>') + '</p>' +
+          '<p class="w-price">' + (x.price > 0 ? yen(x.price) + '<small>' + esc(t.tax) + '</small>' : '—') + '</p>' +
+          '<button type="button" class="btn w-pick" data-code="' + esc(x.code) + '" aria-pressed="false"' + (x.soldOut || !(x.price > 0) ? ' disabled' : '') + '>' + esc(label) + '</button>' +
+        '</article>';
+    }).join('') + '</div>';
+
+    html += '<div class="w-foot">' +
+              '<ul class="w-pay" aria-label="' + esc(t.payLabel) + '">' + PAY_WITH.map(function(x){ return '<li>' + esc(x === 'Card' ? t.card : x) + '</li>'; }).join('') + '</ul>' +
+              '<p class="w-note">' + esc(o ? t.oNote : t.note) + '</p>' +
+            '</div>';
+    root.innerHTML = html;
+    document.querySelector('.w-age').classList.toggle('w-hide', o);
+    setLangLinks();
+  }
 
   // ---- selection + bar ----
-  var picked = [];                         // codes, kept in the order of WINES
+  var picked = [];                         // codes, kept in the order of the current tab
   var bar = document.getElementById('bar'), age = document.getElementById('age'), buy = document.getElementById('buy');
 
   function key(codes){ return codes.join(','); }
@@ -250,6 +290,7 @@ var T = {
     return MOCK_CHECKOUT ? 'checkout-mock.html' + q : '';
   }
   function render(){
+    var o = tab === 'objects';
     Array.prototype.forEach.call(root.querySelectorAll('.w-pick'), function(b){
       var on = picked.indexOf(b.dataset.code) > -1;
       b.closest('.w-card').classList.toggle('on', on);
@@ -260,33 +301,44 @@ var T = {
     bar.classList.toggle('show', n > 0);
     document.body.style.setProperty('--bar-h', n ? bar.offsetHeight + 'px' : '0px');
     if (!n) return;
-    var items = picked.map(byCode);
-    var sum = items.reduce(function(a, x){ return a + x.price; }, 0);
-    var off = n >= 3 && B3 ? B3 : (n >= 2 ? BUNDLE_OFF : 0);
+    var sel = picked.map(byCode);
+    var sum = sel.reduce(function(a, x){ return a + x.price; }, 0);
+    var off = o ? 0 : (n >= 3 && B3 ? B3 : (n >= 2 ? BUNDLE_OFF : 0));
     var total = Math.round(sum * (100 - off) / 100);
-    document.getElementById('bar-count').textContent = n === 1 ? t.one : fill(t.many, n);
-    document.getElementById('bar-names').textContent = n === 1 && BUNDLE_OFF ? fill(t.addOne, BUNDLE_OFF) : (n === 2 && B3 && WINES.length >= 3 ? fill(t.addThird, B3) : items.map(nameOf).join(ja ? '、' : ' · '));
+    document.getElementById('bar-count').textContent = o ? (n === 1 ? t.oOne : fill(t.oMany, n)) : (n === 1 ? t.one : fill(t.many, n));
+    document.getElementById('bar-names').textContent = o ? sel.map(nameOf).join(ja ? '、' : ' · ')
+      : (n === 1 && BUNDLE_OFF ? fill(t.addOne, BUNDLE_OFF) : (n === 2 && B3 && WINES.length >= 3 ? fill(t.addThird, B3) : sel.map(nameOf).join(ja ? '、' : ' · ')));
     document.getElementById('bar-total').innerHTML = (off ? '<s>' + yen(sum) + '</s>' : '') + yen(total) +
       (off ? '<span class="tag">' + esc(fill(t.bundle, off)) + '</span>' : '<span class="tag" style="color:var(--soft)">' + esc(t.tax) + '</span>');
     var href = linkFor(picked);
-    buy.textContent = n === 1 ? t.buy1 : fill(t.buyN, n);
+    buy.textContent = o ? (n === 1 ? t.oBuy1 : fill(t.oBuyN, n)) : (n === 1 ? t.buy1 : fill(t.buyN, n));
     buy.href = href || '#';
     buy.dataset.ready = href ? '1' : '';
     if (!href) buy.textContent = t.soon;
-    buy.setAttribute('aria-disabled', href && age.checked ? 'false' : 'true');
+    buy.setAttribute('aria-disabled', href && (o || age.checked) ? 'false' : 'true');
   }
   root.addEventListener('click', function(e){
+    var a = e.target.closest('.w-tabs a');
+    if (a) {
+      e.preventDefault();
+      if (a.dataset.tab === tab) return;
+      tab = a.dataset.tab; picked = [];
+      history.replaceState(null, '', location.pathname + location.search + (tab === 'objects' ? '#objects' : ''));
+      draw(); render();
+      return;
+    }
     var b = e.target.closest('.w-pick'); if (!b || b.disabled) return;
     var c = b.dataset.code, i = picked.indexOf(c);
     if (i > -1) picked.splice(i, 1); else picked.push(c);
-    picked.sort(function(a, z){ return WINES.indexOf(byCode(a)) - WINES.indexOf(byCode(z)); });
+    var list = items();
+    picked.sort(function(x, z){ return list.indexOf(byCode(x)) - list.indexOf(byCode(z)); });
     render();
   });
   age.addEventListener('change', render);
   window.addEventListener('resize', render);
 
-  // A link to one wine (#code) selects it and scrolls to it.
-  var start = !paid.length && byCode(location.hash.slice(1));
+  draw();
+  // A link to one item (#code) selects it and scrolls to it.
   if (start && start.price > 0 && !start.soldOut) { picked.push(start.code); document.getElementById(start.code).scrollIntoView(); }
   render();
 })();
