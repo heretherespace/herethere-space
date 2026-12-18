@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500&display=swap">
-<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="styles.css">
 <!--
   WINE PAGE — reached from the QR code on every bottle (https://herethere.space/wine/). Not in the menu, not indexed.
   Shows every wine in wines.js. Guests select one or more bottles; 2 get BUNDLE_OFF, 3 or more get BUNDLE_OFF_3 (both in wines.js).
@@ -87,7 +87,7 @@
   html[lang="ja"] .label, html[lang="ja"] .btn, html[lang="ja"] .w-pay li, html[lang="ja"] .w-offer{letter-spacing:.08em;}
   html[lang="ja"] .lead, html[lang="ja"] .w-note{line-height:1.8;}
 </style>
-<script src="wines.js?v=4"></script>
+<script src="wines.js"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -153,10 +153,12 @@ var T = {
     thanksNote: "Your payment for {wine} went through and a receipt is on its way by email. Enjoy.",
     nextOffer: "Fancy the last bottle too? Use code {code} at checkout for {n}% off.",
     oTitle: "Objects",
-    oLead: "Objects by ode that we use around the house.\nIf one stays with you, take it home.",
+    oLead: "Objects by our friends at ode, used around the house.\nLike one? Bring a new one home.",
+    oPick: "Pick-up in your room · details sent after purchase",
     oOne: "1 piece", oMany: "{n} pieces",
     oBuy1: "Buy this piece", oBuyN: "Buy {n} pieces",
-    oNote: "You choose how to pay on the next screen, a secure checkout by Stripe. Once paid, we'll be in touch about handing it over."
+    oNote: "You choose how to pay on the next screen, a secure checkout by Stripe. Pick-up is in your room. We'll send you the details after purchase.",
+    oThanksNote: "Your payment for {wine} went through and a receipt is on its way by email. Pick-up is in your room: we'll send you the details shortly."
   },
   ja: {
     footer: "ご宿泊のお客様へ",
@@ -182,10 +184,12 @@ var T = {
     thanksNote: "{wine}のお支払いが完了しました。領収書はメールでお送りします。どうぞごゆっくりお楽しみください。",
     nextOffer: "残りの1本もいかがですか？お支払い画面でコード {code} をご入力いただくと{n}%オフになります。",
     oTitle: "オブジェ",
-    oLead: "この家で使っている、odeのオブジェです。\n気に入ったものは、お持ち帰りいただけます。",
+    oLead: "友人であるodeのオブジェ。この家で使っています。\n気に入ったら、新品をお持ち帰りいただけます。",
+    oPick: "お受け取りはお部屋にて · 詳細はご購入後にお送りします",
     oOne: "1点", oMany: "{n}点",
     oBuy1: "購入する", oBuyN: "{n}点を購入する",
-    oNote: "お支払い方法は次の画面でお選びいただけます（Stripeによる安全な決済）。お支払い後、お受け取りについてご連絡いたします。"
+    oNote: "お支払い方法は次の画面でお選びいただけます（Stripeによる安全な決済）。お受け取りはお部屋にて。ご購入後、詳細をお送りします。",
+    oThanksNote: "{wine}のお支払いが完了しました。領収書はメールでお送りします。お受け取りはお部屋にて。詳細はまもなくお送りします。"
   }
 };
 
@@ -235,7 +239,7 @@ var T = {
   if (paid.length) {
     var paidWine = paid.filter(function(x){ return !isObj(x); });
     thanks = '<div class="w-thanks" role="status"><p class="h3">' + esc(t.thanks) + '</p><p class="small">' +
-            esc(t.thanksNote).replace('{wine}', paid.map(function(x){ return esc(nameOf(x)); }).join(ja ? '、' : ' & ')) + '</p>' +
+            esc(paid.every(isObj) ? t.oThanksNote : t.thanksNote).replace('{wine}', paid.map(function(x){ return esc(nameOf(x)); }).join(ja ? '、' : ' & ')) + '</p>' +
             // After a 2-bottle order, offer a code for one of the bottles they didn't buy (NEXT_CODE / NEXT_OFF in wines.js).
             (typeof NEXT_CODE === 'string' && NEXT_CODE && paidWine.length >= 2 && WINES.some(function(x){ return paid.indexOf(x) < 0 && x.price > 0 && !x.soldOut; })
               ? '<p class="small w-next">' + esc(fill(t.nextOffer, NEXT_OFF)).replace('{code}', '<strong>' + esc(NEXT_CODE) + '</strong>') + '</p>' : '') +
@@ -253,6 +257,7 @@ var T = {
     var html = thanks;
     html += '<div class="w-intro stack-v">' + tabs +
             '<p class="lead">' + esc(o ? t.oLead : t.lead).replace(/\n/g, '<br>') + '</p>' +
+            (o ? '<span class="w-offer">' + esc(t.oPick) + '</span>' : '') +
             (!o && BUNDLE_OFF ? '<span class="w-offer">' + esc(fill(t.offer, BUNDLE_OFF)) + '</span>' : '') +
             (!o && B3 && WINES.length >= 3 ? ' <span class="w-offer">' + esc(fill(t.offer3, B3)) + '</span>' : '') + '</div>';
 
